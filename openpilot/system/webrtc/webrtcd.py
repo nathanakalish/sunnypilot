@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import os
 import socket
 import time
 import argparse
@@ -219,12 +220,18 @@ class ServerState:
     self.teardown: asyncio.TimerHandle | None = None
 
 
+# The comma panel (/data/commaweb) streams the cameras through IsLiveStreaming without a WebRTC session, and
+# writes this file while it holds the stream; it clears the param itself when its last viewer leaves.
+PANEL_STREAM_MARKER = "/data/commaweb/cam_on"
+
+
 def schedule_teardown(state: ServerState, delay: float = 5.0):
   if state.teardown is not None:
     state.teardown.cancel()
 
   def clear():
-    if not state.streams:
+    # Without the marker check the startup teardown below stopped camerad under the panel's stream 30 s in
+    if not state.streams and not os.path.exists(PANEL_STREAM_MARKER):
       Params().put_bool("IsLiveStreaming", False)
 
   # if nothing connects for a while, tear down livestreaming processes
