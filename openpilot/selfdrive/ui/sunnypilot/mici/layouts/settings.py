@@ -93,7 +93,7 @@ class SettingsLayoutSP(OP.SettingsLayout):
   def _handle_always_offroad(self, enable: bool):
 
     def _set_offroad_status(status: bool):
-      if not ui_state.engaged:
+      if not ui_state.engaged and (not status or ui_state.force_offroad_allowed):
         ui_state.params.put_bool("OffroadMode", status)
         ui_state.always_offroad = status
 
@@ -103,6 +103,9 @@ class SettingsLayoutSP(OP.SettingsLayout):
     else:
       if ui_state.engaged:
         gui_app.push_widget(BigDialog(tr("disengage to enable always offroad"), "", ))
+        return
+      if not ui_state.force_offroad_allowed:
+        gui_app.push_widget(BigDialog(tr("shift to park to enable always offroad"), "", ))
         return
 
       dlg = BigConfirmationDialog(tr("slide to force offroad"), self.icon_offroad_slider, red=True,

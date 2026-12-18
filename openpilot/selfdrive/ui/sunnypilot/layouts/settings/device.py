@@ -172,11 +172,14 @@ class DeviceLayoutSP(DeviceLayout):
       return
 
     _offroad_mode_state = ui_state.params.get_bool("OffroadMode")
+    if not _offroad_mode_state and not ui_state.force_offroad_allowed:
+      gui_app.push_widget(alert_dialog(tr("Shift to Park to Enter Always Offroad Mode")))
+      return
     _offroad_mode_str = tr("Are you sure you want to exit Always Offroad mode?") if _offroad_mode_state else \
                         tr("Are you sure you want to enter Always Offroad mode?")
 
     def _set_always_offroad(result: int):
-      if result == DialogResult.CONFIRM and not ui_state.engaged:
+      if result == DialogResult.CONFIRM and not ui_state.engaged and (_offroad_mode_state or ui_state.force_offroad_allowed):
         ui_state.params.put_bool("OffroadMode", not _offroad_mode_state)
 
     gui_app.push_widget(ConfirmDialog(_offroad_mode_str, tr("Confirm"), callback=lambda result: _set_always_offroad(result)))

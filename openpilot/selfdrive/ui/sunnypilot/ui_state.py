@@ -111,6 +111,13 @@ class UIStateSP:
         self.onroad_brightness_timer = self.onroad_brightness_timer_param * gui_app.target_fps
 
   @property
+  def force_offroad_allowed(self) -> bool:
+    """Entering Always Offroad needs the car off or in Park; leaving it is always allowed. Forced offroad while driving
+    hands the car back to a stock camera that may have faulted under openpilot long, and the car then ignored
+    openpilot's brakes for the rest of the drive (menkalinan drive 10c, 12-18)."""
+    return not self.started or str(self.sm["carState"].gearShifter) == "park"
+
+  @property
   def onroad_brightness_timer_expired(self) -> bool:
     return self.onroad_brightness != OnroadBrightness.AUTO and self.onroad_brightness_timer == 0
 
